@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
  
     // 5 wrong tries -> wait 5 minutes
     if (time() < ($_SESSION['login_locked_until'] ?? 0)) {
-        $error = 'ログインに何度も失敗したので、5分ほど待ってからためしてください。';
+        $error = t('admin.login.locked');
     } else {
         $stmt = db()->prepare('SELECT id, password_hash FROM admins WHERE username = ?');
         $stmt->execute([$username]);
@@ -41,15 +41,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['login_locked_until'] = time() + 5 * 60;
             $_SESSION['login_fails'] = 0;
         }
-        $error = 'ユーザー名かパスワードがちがいます。';
+        $error = t('admin.login.wrong');
     }
 }
  
-$pageTitle = 'ログイン | あむべ〜ぐる 管理画面';
+$pageTitle = t('admin.login.page') . t('admin.title_suffix');
 require __DIR__ . '/../../includes/templates/header.php';
 ?>
  
-<h1>管理画面ログイン</h1>
+<h1><?= h(t('admin.login.title')) ?></h1>
  
 <?php if ($error): ?>
   <p class="error-box"><?= h($error) ?></p>
@@ -59,17 +59,17 @@ require __DIR__ . '/../../includes/templates/header.php';
   <?= csrf_field() ?>
  
   <label>
-    ユーザー名
+    <?= h(t('admin.login.user')) ?>
     <input type="text" name="username" value="<?= h($username) ?>" autocomplete="username">
   </label>
  
   <label>
-    パスワード
+    <?= h(t('admin.login.pass')) ?>
     <input type="password" name="password" autocomplete="current-password">
   </label>
  
   <div class="cart-actions">
-    <button class="btn" type="submit">ログイン</button>
+    <button class="btn" type="submit"><?= h(t('admin.login.button')) ?></button>
   </div>
 </form>
  

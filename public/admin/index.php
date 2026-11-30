@@ -3,10 +3,10 @@ require_once __DIR__ . '/../../includes/init.php';
 require_admin();
 
 $statuses = [
-    'received'  => '受付',
-    'ready'     => '準備完了',
-    'picked_up' => '受渡済',
-    'cancelled' => 'キャンセル',
+    'received'  => t('admin.status.received'),
+    'ready'     => t('admin.status.ready'),
+    'picked_up' => t('admin.status.picked_up'),
+    'cancelled' => t('admin.status.cancelled'),
 ];
 
 // open days for the filter
@@ -59,43 +59,43 @@ if ($dayId > 0) {
     $prep = $stmt->fetchAll();
 }
 
-$pageTitle = '注文一覧 | あむべ〜ぐる 管理画面';
+$pageTitle = t('admin.orders.title') . t('admin.title_suffix');
 require __DIR__ . '/../../includes/templates/header.php';
 ?>
 <div class="admin-bar">
-  <h1>注文一覧</h1>
+  <h1><?= h(t('admin.orders.title')) ?></h1>
   <form method="post" action="logout.php">
     <?= csrf_field() ?>
-    <button type="submit">ログアウト</button>
+    <button type="submit"><?= h(t('admin.logout')) ?></button>
   </form>
 </div>
 
 <form class="filters" method="get" action="index.php">
   <label>
-    OPEN日
+    <?= h(t('admin.orders.day')) ?>
     <select name="day">
-      <option value="0">すべて</option>
+      <option value="0"><?= h(t('admin.all')) ?></option>
       <?php foreach ($days as $d): ?>
         <option value="<?= h((string)$d['id']) ?>" <?= (int)$d['id'] === $dayId ? 'selected' : '' ?>>
-          <?= h(date('n月j日', strtotime($d['open_date']))) ?>
+          <?= h(format_date($d['open_date'])) ?>
         </option>
       <?php endforeach; ?>
     </select>
   </label>
   <label>
-    状態
+    <?= h(t('admin.orders.status')) ?>
     <select name="status">
-      <option value="">すべて</option>
+      <option value=""><?= h(t('admin.all')) ?></option>
       <?php foreach ($statuses as $key => $label): ?>
         <option value="<?= h($key) ?>" <?= $key === $status ? 'selected' : '' ?>><?= h($label) ?></option>
       <?php endforeach; ?>
     </select>
   </label>
-  <button class="btn" type="submit">しぼりこむ</button>
+  <button class="btn" type="submit"><?= h(t('admin.orders.filter')) ?></button>
 </form>
 
 <?php if ($dayId > 0): ?>
-  <h2>この日に作る数</h2>
+  <h2><?= h(t('admin.orders.prep')) ?></h2>
   <?php if ($prep): ?>
     <ul class="day-list">
       <?php foreach ($prep as $p): ?>
@@ -103,15 +103,18 @@ require __DIR__ . '/../../includes/templates/header.php';
       <?php endforeach; ?>
     </ul>
   <?php else: ?>
-    <p>まだ注文はありません。</p>
+    <p><?= h(t('admin.orders.no_prep')) ?></p>
   <?php endif; ?>
 <?php endif; ?>
 
-<h2>注文（<?= h((string)count($orders)) ?>件）</h2>
+<h2><?= h(sprintf(t('admin.orders.count'), count($orders))) ?></h2>
 <?php if ($orders): ?>
   <table class="cart-table">
     <thead>
-      <tr><th>予約番号</th><th>受け取り日</th><th>時間</th><th>お名前</th><th>個数</th><th>合計</th><th>状態</th></tr>
+      <tr>
+        <th><?= h(t('admin.orders.code')) ?></th><th><?= h(t('admin.orders.pickup')) ?></th><th><?= h(t('admin.orders.time')) ?></th>
+        <th><?= h(t('admin.orders.name')) ?></th><th><?= h(t('admin.orders.qty')) ?></th><th><?= h(t('admin.orders.total')) ?></th><th><?= h(t('admin.orders.status')) ?></th>
+      </tr>
     </thead>
     <tbody>
       <?php foreach ($orders as $o): ?>
@@ -121,14 +124,14 @@ require __DIR__ . '/../../includes/templates/header.php';
           <td><?= h(date('G:i', strtotime($o['pickup_time']))) ?></td>
           <td><?= h($o['customer_name']) ?></td>
           <td><?= h((string)$o['total_items']) ?></td>
-          <td><?= h(number_format($o['total_price'])) ?> 円</td>
+          <td><?= h(price((int)$o['total_price'])) ?></td>
           <td><span class="status status-<?= h($o['status']) ?>"><?= h($statuses[$o['status']]) ?></span></td>
         </tr>
       <?php endforeach; ?>
     </tbody>
   </table>
 <?php else: ?>
-  <p>注文はありません。</p>
+  <p><?= h(t('admin.orders.none')) ?></p>
 <?php endif; ?>
 
 <?php require __DIR__ . '/../../includes/templates/footer.php'; ?>

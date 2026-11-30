@@ -24,24 +24,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = db()->prepare('SELECT COUNT(*) FROM product_allergens WHERE allergen_id = ?');
         $stmt->execute([$id]);
         if ((int)$stmt->fetchColumn() > 0) {
-            $_SESSION['flash'] = 'このアレルギーが付いたベーグルがあるので削除できません。';
+            $_SESSION['flash'] = t('admin.alg.in_use');
         } else {
             $stmt = db()->prepare('DELETE FROM allergens WHERE id = ?');
             $stmt->execute([$id]);
-            $_SESSION['flash'] = '削除しました。';
+            $_SESSION['flash'] = t('admin.deleted');
         }
     } elseif ($nameJa === '' || mb_strlen($nameJa) > 100 || mb_strlen($nameEn) > 100) {
-        $_SESSION['flash'] = '名前を100文字までで入力してください。';
+        $_SESSION['flash'] = t('admin.name_100');
     } elseif (name_taken($nameJa, $id)) {
-        $_SESSION['flash'] = '「' . $nameJa . '」はもうあります。';
+        $_SESSION['flash'] = sprintf(t('admin.alg.taken'), $nameJa);
     } elseif ($action === 'add') {
         $stmt = db()->prepare('INSERT INTO allergens (name_ja, name_en, sort_order) VALUES (?, ?, ?)');
         $stmt->execute([$nameJa, $nameEn, $sort]);
-        $_SESSION['flash'] = '「' . $nameJa . '」を追加しました。';
+        $_SESSION['flash'] = sprintf(t('admin.added_name'), $nameJa);
     } elseif ($action === 'save') {
         $stmt = db()->prepare('UPDATE allergens SET name_ja = ?, name_en = ?, sort_order = ? WHERE id = ?');
         $stmt->execute([$nameJa, $nameEn, $sort, $id]);
-        $_SESSION['flash'] = '「' . $nameJa . '」を保存しました。';
+        $_SESSION['flash'] = sprintf(t('admin.saved_name'), $nameJa);
     }
     header('Location: allergens.php');
     exit;
@@ -59,19 +59,19 @@ $rows = db()->query(
 $flash = $_SESSION['flash'] ?? '';
 unset($_SESSION['flash']);
 
-$pageTitle = 'アレルギー | あむべ〜ぐる 管理画面';
+$pageTitle = t('admin.alg.title') . t('admin.title_suffix');
 require __DIR__ . '/../../includes/templates/header.php';
 ?>
-<h1>アレルギー</h1>
+<h1><?= h(t('admin.alg.title')) ?></h1>
 
 <?php if ($flash): ?>
   <p class="flash"><?= h($flash) ?></p>
 <?php endif; ?>
 
-<p>並び順は小さい数字が先です。使われているアレルギーは削除できません。</p>
+<p><?= h(t('admin.alg.help')) ?></p>
 
 <div class="edit-row edit-head">
-  <span>名前</span><span>英語</span><span>並び順</span><span>ベーグル</span>
+  <span><?= h(t('admin.col.name')) ?></span><span><?= h(t('admin.col.en')) ?></span><span><?= h(t('admin.col.sort')) ?></span><span><?= h(t('admin.col.bagels')) ?></span>
 </div>
 
 <?php foreach ($rows as $r): ?>
@@ -80,22 +80,22 @@ require __DIR__ . '/../../includes/templates/header.php';
     <input type="text" name="name_ja" maxlength="100" value="<?= h($r['name_ja']) ?>">
     <input type="text" name="name_en" maxlength="100" value="<?= h($r['name_en']) ?>">
     <input type="number" name="sort_order" value="<?= h((string)$r['sort_order']) ?>">
-    <span><?= h((string)$r['used']) ?>個</span>
-    <button type="submit" name="action" value="save">保存</button>
+    <span><?= h(sprintf(t('admin.count'), $r['used'])) ?></span>
+    <button type="submit" name="action" value="save"><?= h(t('admin.save_short')) ?></button>
     <?php if ((int)$r['used'] === 0): ?>
-      <button type="submit" name="action" value="delete">削除</button>
+      <button type="submit" name="action" value="delete"><?= h(t('admin.delete')) ?></button>
     <?php endif; ?>
   </form>
 <?php endforeach; ?>
 
-<h2>新しいアレルギー</h2>
+<h2><?= h(t('admin.alg.new')) ?></h2>
 <form class="edit-row" method="post" action="allergens.php">
   <?= csrf_field() ?>
-  <input type="text" name="name_ja" maxlength="100" placeholder="名前">
+  <input type="text" name="name_ja" maxlength="100" placeholder="<?= h(t('admin.placeholder.name')) ?>">
   <input type="text" name="name_en" maxlength="100" placeholder="English">
   <input type="number" name="sort_order" value="0">
   <span></span>
-  <button type="submit" name="action" value="add">追加</button>
+  <button type="submit" name="action" value="add"><?= h(t('admin.add')) ?></button>
 </form>
 
 <?php require __DIR__ . '/../../includes/templates/footer.php'; ?>

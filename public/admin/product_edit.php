@@ -5,8 +5,8 @@ require_admin();
 // no id = new bagel, e.g. product_edit.php?id=3 to edit
 $id = (int)($_GET['id'] ?? 0);
 
-$categories = db()->query('SELECT id, name_ja FROM categories ORDER BY sort_order, id')->fetchAll();
-$allergens  = db()->query('SELECT id, name_ja FROM allergens ORDER BY sort_order, id')->fetchAll();
+$categories = db()->query('SELECT id, name_ja, name_en FROM categories ORDER BY sort_order, id')->fetchAll();
+$allergens  = db()->query('SELECT id, name_ja, name_en FROM allergens ORDER BY sort_order, id')->fetchAll();
 
 // start with empty values, then load the bagel if we are editing
 $p = [
@@ -26,7 +26,7 @@ if ($id > 0) {
     $p = $stmt->fetch();
     if (!$p) {
         http_response_code(404);
-        exit('商品が見つかりません。');
+        exit(t('admin.product.notfound'));
     }
     $stmt = db()->prepare('SELECT allergen_id FROM product_allergens WHERE product_id = ?');
     $stmt->execute([$id]);
@@ -46,16 +46,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $checked             = array_map('intval', $_POST['allergens'] ?? []);
 
     if (!in_array($p['category_id'], array_map('intval', array_column($categories, 'id')), true)) {
-        $errors[] = '種類をえらんでください。';
+        $errors[] = t('admin.product.err_cat');
     }
     if ($p['name_ja'] === '' || mb_strlen($p['name_ja']) > 100) {
-        $errors[] = '名前を100文字までで入力してください。';
+        $errors[] = t('admin.product.err_name');
     }
     if (mb_strlen($p['name_en']) > 100) {
-        $errors[] = '英語の名前は100文字までです。';
+        $errors[] = t('admin.product.err_name_en');
     }
     if (!ctype_digit($p['price']) || (int)$p['price'] < 1 || (int)$p['price'] > 99999) {
-        $errors[] = '値段は1〜99999の数字で入力してください。';
+        $errors[] = t('admin.product.err_price');
     }
     // only allergens that really exist
     $checked = array_values(array_intersect($checked, array_map('intval', array_column($allergens, 'id'))));
@@ -67,16 +67,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
         $info  = $file['error'] === UPLOAD_ERR_OK ? getimagesize($file['tmp_name']) : false;
         if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 2 * 1024 * 1024) {
-            $errors[] = '写真は2MBまでにしてください。';
+            $errors[] = t('admin.product.err_size');
         } elseif (!$info || !isset($types[$info['mime']])) {
-            $errors[] = '写真は JPG / PNG / WebP にしてください。';
+            $errors[] = t('admin.product.err_type');
         } else {
             // random file name so nobody can guess or overwrite it
             $name = bin2hex(random_bytes(8)) . '.' . $types[$info['mime']];
             if (move_uploaded_file($file['tmp_name'], __DIR__ . '/../uploads/products/' . $name)) {
                 $newImage = 'uploads/products/' . $name;
             } else {
-                $errors[] = '写真を保存できませんでした。';
+                $errors[] = t('admin.product.err_save');
             }
         }
     }
@@ -121,18 +121,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->rollBack();
             throw $e;
         }
-        $_SESSION['flash'] = '「' . $p['name_ja'] . '」を保存しました。';
+        $_SESSION['flash'] = sprintf(t('admin.saved_name'), $p['name_ja']);
         header('Location: products.php');
         exit;
     }
 }
 
-$pageTitle = ($id > 0 ? '商品の編集' : '新しい商品') . ' | あむべ〜ぐる 管理画面';
+$heading   = $id > 0 ? t('admin.product.edit') : t('admin.product.new');
+$pageTitle = $heading . t('admin.title_suffix');
 require __DIR__ . '/../../includes/templates/header.php';
 ?>
 <div class="admin-bar">
-  <h1><?= $id > 0 ? '商品の編集' : '新しい商品' ?></h1>
-  <a href="products.php">商品一覧へもどる</a>
+  <h1><?= h($heading) ?></h1>
+  <a href="products.php"><?= h(t('admin.product.back')) ?></a>
 </div>
 
 <?php if ($errors): ?>
@@ -148,42 +149,42 @@ require __DIR__ . '/../../includes/templates/header.php';
   <?= csrf_field() ?>
 
   <label>
-    種類
+    <?= h(t('admin.product.type')) ?>
     <select name="category_id">
-      <option value="">えらんでください</option>
+      <option value=""><?= h(t('admin.product.choose')) ?></option>
       <?php foreach ($categories as $c): ?>
-        <option value="<?= h((string)$c['id']) ?>" <?= (int)$c['id'] === (int)$p['category_id'] ? 'selected' : '' ?>><?= h($c['name_ja']) ?></option>
+        <option value="<?= h((string)$c['id']) ?>" <?= (int)$c['id'] === (int)$p['category_id'] ? 'selected' : '' ?>><?= h(localized($c, 'name')) ?></option>
       <?php endforeach; ?>
     </select>
   </label>
 
   <label>
-    名前
+    <?= h(t('admin.product.name')) ?>
     <input type="text" name="name_ja" maxlength="100" value="<?= h($p['name_ja']) ?>">
   </label>
 
   <label>
-    名前（英語）
+    <?= h(t('admin.product.name_en')) ?>
     <input type="text" name="name_en" maxlength="100" value="<?= h($p['name_en']) ?>">
   </label>
 
   <label>
-    値段（円）
+    <?= h(t('admin.product.price')) ?>
     <input type="number" name="price" min="1" max="99999" value="<?= h((string)$p['price']) ?>">
   </label>
 
   <label>
-    説明
+    <?= h(t('admin.product.desc')) ?>
     <textarea name="description_ja" rows="3"><?= h($p['description_ja']) ?></textarea>
   </label>
 
   <label>
-    説明（英語）
+    <?= h(t('admin.product.desc_en')) ?>
     <textarea name="description_en" rows="3"><?= h($p['description_en']) ?></textarea>
   </label>
 
   <label>
-    写真（JPG / PNG / WebP、2MBまで）
+    <?= h(t('admin.product.photo')) ?>
     <?php if ($p['image_path']): ?>
       <img class="thumb" src="<?= h(url($p['image_path'])) ?>" alt="">
     <?php endif; ?>
@@ -191,16 +192,16 @@ require __DIR__ . '/../../includes/templates/header.php';
   </label>
 
   <fieldset class="check-list">
-    <legend>アレルギー</legend>
+    <legend><?= h(t('admin.product.allergens')) ?></legend>
     <?php foreach ($allergens as $a): ?>
       <label>
         <input type="checkbox" name="allergens[]" value="<?= h((string)$a['id']) ?>" <?= in_array((int)$a['id'], $checked, true) ? 'checked' : '' ?>>
-        <?= h($a['name_ja']) ?>
+        <?= h(localized($a, 'name')) ?>
       </label>
     <?php endforeach; ?>
   </fieldset>
 
-  <button class="btn" type="submit">保存する</button>
+  <button class="btn" type="submit"><?= h(t('admin.save')) ?></button>
 </form>
 
 <?php require __DIR__ . '/../../includes/templates/footer.php'; ?>

@@ -1,4 +1,5 @@
 -- AMU BAGEL sample data
+SET NAMES utf8mb4;
 USE amu_bagel;
 -- Categories (id 1-5 are assigned in this order)
 INSERT INTO categories (name_ja, name_en, sort_order) VALUES
@@ -55,15 +56,39 @@ INSERT INTO products (category_id, name_ja, name_en, description_ja, description
         '明太マヨとチーズの季節メニュー。アレルギー表示はお店に確認中です。',
         'Seasonal bagel with spicy cod roe mayo and cheese. Allergen info is being confirmed.', 380);
 
--- Open days (id 1-2). cutoff_at = 21:00 on the previous day
+-- Open days: every Friday from December 2026 to June 2027 (id 1-30)
+-- cutoff_at = 21:00 on the previous day
 INSERT INTO open_days (open_date, cutoff_at) VALUES
-    ('2026-11-18', '2026-11-17 21:00:00'),
-    ('2026-11-25', '2026-11-24 21:00:00');
-
--- Which bagels are sold on which open day
-INSERT INTO open_day_products (open_day_id, product_id) VALUES
-    (1, 1), (1, 2), (1, 3),
-    (2, 1), (2, 3);
+    ('2026-12-04', '2026-12-03 21:00:00'),
+    ('2026-12-11', '2026-12-10 21:00:00'),
+    ('2026-12-18', '2026-12-17 21:00:00'),
+    ('2026-12-25', '2026-12-24 21:00:00'),
+    ('2027-01-01', '2026-12-31 21:00:00'),
+    ('2027-01-08', '2027-01-07 21:00:00'),
+    ('2027-01-15', '2027-01-14 21:00:00'),
+    ('2027-01-22', '2027-01-21 21:00:00'),
+    ('2027-01-29', '2027-01-28 21:00:00'),
+    ('2027-02-05', '2027-02-04 21:00:00'),
+    ('2027-02-12', '2027-02-11 21:00:00'),
+    ('2027-02-19', '2027-02-18 21:00:00'),
+    ('2027-02-26', '2027-02-25 21:00:00'),
+    ('2027-03-05', '2027-03-04 21:00:00'),
+    ('2027-03-12', '2027-03-11 21:00:00'),
+    ('2027-03-19', '2027-03-18 21:00:00'),
+    ('2027-03-26', '2027-03-25 21:00:00'),
+    ('2027-04-02', '2027-04-01 21:00:00'),
+    ('2027-04-09', '2027-04-08 21:00:00'),
+    ('2027-04-16', '2027-04-15 21:00:00'),
+    ('2027-04-23', '2027-04-22 21:00:00'),
+    ('2027-04-30', '2027-04-29 21:00:00'),
+    ('2027-05-07', '2027-05-06 21:00:00'),
+    ('2027-05-14', '2027-05-13 21:00:00'),
+    ('2027-05-21', '2027-05-20 21:00:00'),
+    ('2027-05-28', '2027-05-27 21:00:00'),
+    ('2027-06-04', '2027-06-03 21:00:00'),
+    ('2027-06-11', '2027-06-10 21:00:00'),
+    ('2027-06-18', '2027-06-17 21:00:00'),
+    ('2027-06-25', '2027-06-24 21:00:00');
 
 -- Admin account (password: amubagel2026)
 INSERT INTO admins (username, password_hash) VALUES
@@ -114,10 +139,14 @@ INSERT INTO product_allergens (product_id, allergen_id) VALUES
     (11, 1), (11, 2), (11, 4), (11, 5), (11, 6), (11, 7), (11, 8),
     (12, 1);
 
--- Sell the new bagels on the open days too
-INSERT INTO open_day_products (open_day_id, product_id) VALUES
-    (1, 4), (1, 5), (1, 7), (1, 9), (1, 10), (1, 12),
-    (2, 6), (2, 8), (2, 11), (2, 13);
+-- Which bagels are sold on which open day
+-- odd id days and even id days sell a different set of bagels
+INSERT INTO open_day_products (open_day_id, product_id)
+SELECT od.id, p.id
+FROM open_days od
+JOIN products p
+WHERE (od.id % 2 = 1 AND p.id IN (1, 2, 3, 4, 5, 7, 9, 10, 12))
+   OR (od.id % 2 = 0 AND p.id IN (1, 3, 6, 8, 11, 13));
 
 -- Product photos (files are in public/uploads/products/)
 -- 4 (Earl Grey Orange) and 12 (Tandoori Chicken Sandwich) have no photo yet

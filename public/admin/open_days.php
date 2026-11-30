@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // only real dates from today on
     if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && strtotime($date) !== false && $date >= $today) {
-        $label = date('n月j日', strtotime($date));
+        $label = format_date($date);
 
         if ($action === 'open') {
             // orders close at 21:00 the day before
@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                        SELECT ?, id FROM products WHERE is_active = 1');
                 $stmt->execute([$dayId]);
             }
-            $_SESSION['flash'] = $label . 'をOPENにしました。';
+            $_SESSION['flash'] = sprintf(t('admin.days.opened'), $label);
         }
 
         if ($action === 'close') {
@@ -37,11 +37,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                    WHERE od.open_date = ?');
             $stmt->execute([$date]);
             if ((int)$stmt->fetchColumn() > 0) {
-                $_SESSION['flash'] = $label . 'は予約が入っているので休みにできません。';
+                $_SESSION['flash'] = sprintf(t('admin.days.has_orders'), $label);
             } else {
                 $stmt = db()->prepare('DELETE FROM open_days WHERE open_date = ?');
                 $stmt->execute([$date]);
-                $_SESSION['flash'] = $label . 'を休みにしました。';
+                $_SESSION['flash'] = sprintf(t('admin.days.closed'), $label);
             }
         }
     }
@@ -85,13 +85,17 @@ $weeks = array_chunk($cells, 7);
 $flash = $_SESSION['flash'] ?? '';
 unset($_SESSION['flash']);
 
-$pageTitle = 'OPEN日 | あむべ〜ぐる 管理画面';
+// month title and weekday names in the current language
+$monthTitle = current_lang() === 'en' ? date('F Y', $first) : date('Y年n月', $first);
+$weekdays   = explode(',', t('admin.days.week'));
+
+$pageTitle = t('admin.days.title') . t('admin.title_suffix');
 require __DIR__ . '/../../includes/templates/header.php';
 ?>
 
 <div class="admin-bar">
-  <h1>OPEN日</h1>
-  <a href="index.php">注文一覧へ</a>
+  <h1><?= h(t('admin.days.title')) ?></h1>
+  <a href="index.php"><?= h(t('admin.days.to_orders')) ?></a>
 </div>
 
 <?php if ($flash): ?>
@@ -99,14 +103,18 @@ require __DIR__ . '/../../includes/templates/header.php';
 <?php endif; ?>
 
 <div class="cal-nav">
-  <a href="open_days.php?ym=<?= h($prevYm) ?>">‹ 前の月</a>
-  <h2><?= h(date('Y年n月', $first)) ?></h2>
-  <a href="open_days.php?ym=<?= h($nextYm) ?>">次の月 ›</a>
+  <a href="open_days.php?ym=<?= h($prevYm) ?>"><?= h(t('admin.days.prev')) ?></a>
+  <h2><?= h($monthTitle) ?></h2>
+  <a href="open_days.php?ym=<?= h($nextYm) ?>"><?= h(t('admin.days.next')) ?></a>
 </div>
 
 <table class="calendar">
   <thead>
-    <tr><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th><th>日</th></tr>
+    <tr>
+      <?php foreach ($weekdays as $w): ?>
+        <th><?= h($w) ?></th>
+      <?php endforeach; ?>
+    </tr>
   </thead>
   <tbody>
     <?php foreach ($weeks as $week): ?>
@@ -123,15 +131,15 @@ require __DIR__ . '/../../includes/templates/header.php';
                 <span class="cal-date"><?= h((string)(int)substr($date, 8)) ?></span>
               <?php endif; ?>
               <?php if ($day): ?>
-                <span class="cal-booked">予約 <?= h((string)$day['booked']) ?> / <?= h((string)$day['max_items']) ?></span>
+                <span class="cal-booked"><?= h(sprintf(t('admin.days.booked'), $day['booked'], $day['max_items'])) ?></span>
               <?php endif; ?>
               <?php if ($date >= $today): ?>
                 <form method="post" action="open_days.php?date=<?= h($date) ?>">
                   <?= csrf_field() ?>
                   <?php if ($day): ?>
-                    <button type="submit" name="action" value="close">休みにする</button>
+                    <button type="submit" name="action" value="close"><?= h(t('admin.days.close')) ?></button>
                   <?php else: ?>
-                    <button type="submit" name="action" value="open">OPENにする</button>
+                    <button type="submit" name="action" value="open"><?= h(t('admin.days.open')) ?></button>
                   <?php endif; ?>
                 </form>
               <?php endif; ?>

@@ -48,13 +48,13 @@ $cartCount = array_sum($_SESSION['cart']['items'] ?? []);
 <?php if (is_admin()): ?>
 <nav class="admin-nav">
     <div class="container">
-        <span>管理：</span>
-        <a href="<?= h(url('admin/index.php')) ?>">注文</a>
-        <a href="<?= h(url('admin/open_days.php')) ?>">OPEN日</a>
-        <a href="<?= h(url('admin/products.php')) ?>">商品</a>
-        <a href="<?= h(url('admin/categories.php')) ?>">種類</a>
-        <a href="<?= h(url('admin/allergens.php')) ?>">アレルギー</a>
-        <a href="<?= h(url('admin/shops.php')) ?>">卸先</a>
+        <span><?= h(t('admin.nav')) ?></span>
+        <a href="<?= h(url('admin/index.php')) ?>"><?= h(t('admin.nav.orders')) ?></a>
+        <a href="<?= h(url('admin/open_days.php')) ?>"><?= h(t('admin.nav.days')) ?></a>
+        <a href="<?= h(url('admin/products.php')) ?>"><?= h(t('admin.nav.products')) ?></a>
+        <a href="<?= h(url('admin/categories.php')) ?>"><?= h(t('admin.nav.categories')) ?></a>
+        <a href="<?= h(url('admin/allergens.php')) ?>"><?= h(t('admin.nav.allergens')) ?></a>
+        <a href="<?= h(url('admin/shops.php')) ?>"><?= h(t('admin.nav.shops')) ?></a>
     </div>
 </nav>
 <?php endif; ?>
