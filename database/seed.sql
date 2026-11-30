@@ -118,3 +118,17 @@ INSERT INTO product_allergens (product_id, allergen_id) VALUES
 INSERT INTO open_day_products (open_day_id, product_id) VALUES
     (1, 4), (1, 5), (1, 7), (1, 9), (1, 10), (1, 12),
     (2, 6), (2, 8), (2, 11), (2, 13);
+
+-- Product photos (files are in public/uploads/products/)
+-- 4 (Earl Grey Orange) and 12 (Tandoori Chicken Sandwich) have no photo yet
+UPDATE products SET image_path = 'uploads/products/IMG_6991.png' WHERE id = 1;
+UPDATE products SET image_path = 'uploads/products/IMG_6993.png' WHERE id = 2;
+UPDATE products SET image_path = 'uploads/products/IMG_6999.png' WHERE id = 3;
+UPDATE products SET image_path = 'uploads/products/IMG_6992.png' WHERE id = 5;
+UPDATE products SET image_path = 'uploads/products/IMG_7004.png' WHERE id = 6;
+UPDATE products SET image_path = 'uploads/products/IMG_6994.png' WHERE id = 7;
+UPDATE products SET image_path = 'uploads/products/IMG_6995.png' WHERE id = 8;
+UPDATE products SET image_path = 'uploads/products/IMG_7001.png' WHERE id = 9;
+UPDATE products SET image_path = 'uploads/products/IMG_7003.png' WHERE id = 10;
+UPDATE products SET image_path = 'uploads/products/IMG_7002.png' WHERE id = 11;
+UPDATE products SET image_path = 'uploads/products/IMG_7005.png' WHERE id = 13;
