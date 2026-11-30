@@ -34,8 +34,8 @@ amu-bagel/
 ├─ includes/            Shared PHP: DB connection, helpers, CSRF, authentication, reservation rules
 ├─ lang/                UI text (ja.php / en.php)
 ├─ config/              Settings such as the DB connection (config.php is not committed)
-├─ database/            schema.sql (tables), seed.sql (sample data), amu_bagel.sql (full export)
-│  └─ product-images/   Sample product photos used by seed.sql
+├─ database/            schema.sql (tables), seed.sql (sample data)
+│  └─ product_images/   Sample product photos used by seed.sql
 └─ docs/                Documentation and screenshots
 ```
 
@@ -53,12 +53,11 @@ Works on Windows and Mac. Use XAMPP (Windows or Mac) or MAMP (Mac).
    | MAMP (Mac) | `/Applications/MAMP/htdocs/amu-bagel` |
 
 3. In phpMyAdmin, create a database `amu_bagel` (utf8mb4_unicode_ci), then import `database/schema.sql` and `database/seed.sql`.
-   - Or import only `database/amu_bagel.sql` (includes the current orders and settings). In that case, use the photos already in `public/uploads/products/` in the submitted ZIP.
-4. Copy the product photos: copy all `.png` files from `database/product-images/` to `public/uploads/products/`.
-   (`public/uploads/products/` is not committed to Git, so the sample photos are kept in `database/product-images/`.)
+4. Copy the product photos: copy all `.png` files from `database/product_images/` to `public/uploads/products/`.
+   (`public/uploads/products/` is not committed to Git, so the sample photos are kept in `database/product_images/`.)
 
    ```bash
-   cp database/product-images/*.png public/uploads/products/
+   cp database/product_images/*.png public/uploads/products/
    ```
 
    On Windows, you can also copy and paste them in File Explorer (on Mac, in Finder).
