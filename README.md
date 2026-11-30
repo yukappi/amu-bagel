@@ -1,38 +1,36 @@
-# あむべ〜ぐる（AMU BAGEL）予約サイト
+Amu Bagel — Online Pre-order Site
+A pre-order website for Amu Bagel, a bagel shop in Nakama, Fukuoka, Japan. Customers choose a pickup day, add bagels to a cart and reserve them online; the shop manages products and pickup days from an admin panel. The site is planned to go live for the shop's customers.
 
-福岡県中間市のベーグル専門店「あむべ〜ぐる」の予約サイトです。
-Webprogramming I の課題として、PHP + MySQL、HTML5 + vanilla CSS（フレームワークなし）で作ります。
+Tech: PHP 8.2, MySQL, HTML5, vanilla CSS (no frameworks)
 
-## フォルダ構成
+Features
+For customers
 
-```text
+Browse the menu by pickup day, with allergen information for each product
+Cart and checkout with a confirmation page
+Japanese / English interface
+For the shop (admin panel, login required)
+
+Manage products, categories, allergens and shops
+Set pickup days, order deadlines and how many of each product can be sold that day
+View and manage orders
+Under the hood
+
+Overselling is prevented: when an order is placed, the pickup day is locked with SELECT … FOR UPDATE inside a transaction, so two customers cannot buy the last item at the same time
+All SQL uses prepared statements (protects against SQL injection)
+Forms are protected with CSRF tokens; the admin panel uses session-based login
+10-table MySQL schema (database/schema.sql) with sample data (database/seed.sql)
+Project structure
 amu-bagel/
-├─ public/                 ← ブラウザから開くのはここだけ
-│  ├─ admin/               管理画面のページ（ログイン必須）
-│  ├─ assets/
-│  │  ├─ css/              スタイルシート（vanilla CSS）
-│  │  ├─ js/               補助的なJavaScript（テーマ切替など）
-│  │  └─ img/              ロゴ・イラスト（プロトタイプから書き出したもの）
-│  └─ uploads/products/    管理画面からアップロードした商品画像（Gitには入れない）
-├─ includes/               全ページで使う共通のPHP（DB接続・ヘルパー・CSRF・認証など）
-│  ├─ repositories/        SQLをテーブルごとにまとめた関数
-│  └─ templates/           ヘッダー・フッターなどの部品
-├─ lang/                   画面の文言（ja.php / en.php）
-├─ config/                 DB接続などの設定（config.php はGitに入れない）
-├─ database/               schema.sql（テーブル定義）と seed.sql（サンプルデータ）
-└─ docs/                   提出用ドキュメントとスクリーンショット
-```
-
-お客さん向けページ（index.php, menu.php, cart.php など）は `public/` の直下に置きます。
-
-## ローカル環境（XAMPP）
-
-1. XAMPP（PHP 8.2）で Apache と MySQL を起動
-2. このリポジトリを `htdocs/amu-bagel` に clone
-3. phpMyAdmin で `amu_bagel` データベース（utf8mb4_unicode_ci）を作り、`database/schema.sql` → `seed.sql` をインポート
-4. `config/config.sample.php` を `config/config.php` にコピーして接続情報を書く
-5. `http://localhost/amu-bagel/public/` を開く
-
-## イラスト
-
-イラストはイラストレーターの @riin_and さんの作品です。
+├─ public/          Pages opened in the browser (customer pages; admin/ for the admin panel)
+├─ includes/        Shared PHP: DB connection, helpers, CSRF, authentication, reservation rules
+├─ lang/            UI text (ja.php / en.php)
+├─ config/          Settings such as the DB connection (config.php is not committed)
+├─ database/        schema.sql (tables) and seed.sql (sample data)
+└─ docs/            Documentation and screenshots
+Run locally (XAMPP)
+Start Apache and MySQL in XAMPP (PHP 8.2)
+Clone this repository into htdocs/amu-bagel
+In phpMyAdmin, create a database amu_bagel (utf8mb4_unicode_ci), then import database/schema.sql and database/seed.sql
+Copy config/config.sample.php to config/config.php and fill in your DB settings
+Open http://localhost/amu-bagel/public/
